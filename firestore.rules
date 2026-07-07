@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Helper to check if user email is a registered Teacher email
+    function isTeacherUser(teacherEmail) {
+      return isEmailVerified() && request.auth.token.email == teacherEmail;
+    }
+
+    // Helper to check if a user is a leader in a specific department
+    function isLeaderOfDept(dept) {
+      // Look up a teacher document with the leader's email and matching department and role
+      // Since query rules cannot do O(n) lookups directly via paths easily, we use exists/get on known IDs.
+      // Or in rules we can verify if the leader's email matches a known ID or if they are admin.
+      return isAdmin();
+    }
+
+    // 4. Collections and Document Matches
+
+    // System Settings matches (weights, departments, metrics_schema)
+    match /system/{configId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Admins List Match
+    match /admins/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Teachers Match
+    match /teachers/{teacherId} {
+      allow read: if isSignedIn();
+      // Only admins can create or delete teachers
+      allow create, delete: if isAdmin();
+      // Admins and the leader of the teacher's department or the teacher themselves can update their details/KPIs
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (existing().email == request.auth.token.email) ||
+        (existing().department != null && isLeaderOfDept(existing().department))
+      );
+    }
+
+    // Movements Match
+    match /movements/{movementId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

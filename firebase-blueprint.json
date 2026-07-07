@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher profile and KPI scores",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "department": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "kpiPeriod": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "overallScore": { "type": "number" },
+        "status": { "type": "string", "enum": ["Xuất sắc", "Khá", "Trung bình", "Yếu"] },
+        "groupRole": { "type": "string", "enum": ["Tổ trưởng", "Tổ phó", "Thành viên"] },
+        "teachingRole": { "type": "string", "enum": ["Giáo viên chủ nhiệm", "Giáo viên bộ môn"] },
+        "assignedClass": { "type": "string" },
+        "password": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "department"]
+    },
+    "Weights": {
+      "title": "Weights",
+      "description": "Global weight configuration for KPI categories",
+      "type": "object",
+      "properties": {
+        "teaching": { "type": "number" },
+        "professionalism": { "type": "number" },
+        "activities": { "type": "number" }
+      },
+      "required": ["teaching", "professionalism", "activities"]
+    },
+    "Movement": {
+      "title": "Movement",
+      "description": "School pedagogical or extracurricular movement, and its submissions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "deadline": { "type": "string" },
+        "reward": { "type": "string" },
+        "submissions": { "type": "array" }
+      },
+      "required": ["id", "title", "description"]
+    },
+    "DepartmentList": {
+      "title": "DepartmentList",
+      "description": "Array of department names",
+      "type": "object",
+      "properties": {
+        "names": { "type": "array" }
+      },
+      "required": ["names"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Admin email record",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Collection of teachers in the school"
+    },
+    "/system/weights": {
+      "schema": "Weights",
+      "description": "Global settings for category weights"
+    },
+    "/system/metrics_schema": {
+      "schema": "object",
+      "description": "Global KPI metric schema configurations"
+    },
+    "/system/departments": {
+      "schema": "DepartmentList",
+      "description": "List of active school departments"
+    },
+    "/movements/{movementId}": {
+      "schema": "Movement",
+      "description": "PEDAGOGICAL movements and active teacher submissions"
+    },
+    "/admins/{uid}": {
+      "schema": "AdminUser",
+      "description": "Admin users list"
+    }
+  }
+}
